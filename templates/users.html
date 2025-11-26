@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  body {
+    background: #f3f6fb;
+  }
+
+  .users-hero-wrap {
+    position: relative;
+    margin: 1.5rem auto 2rem;
+    max-width: 1100px;
+  }
+
+  .users-hero {
+    background: radial-gradient(circle at top left, #4f46e5, #0d6efd);
+    border-radius: 1.5rem;
+    padding: 1.8rem 2.2rem;
+    color: #fff;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    overflow: hidden;
+  }
+
+  .users-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.16) 0, transparent 55%),
+                      radial-gradient(circle at 80% 0%, rgba(255,255,255,0.1) 0, transparent 45%);
+    opacity: .9;
+    pointer-events: none;
+  }
+
+  .users-hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .users-hero-title {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: .78rem;
+    opacity: .85;
+  }
+
+  .users-hero h2 {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .users-stats {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: rgba(15, 23, 42, 0.16);
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+  }
+
+  .glow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 6px rgba(34, 197, 94, .35);
+  }
+
+  .btn-register {
+    border-radius: 999px;
+    padding-inline: 1.4rem;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+    font-weight: 600;
+  }
+
+  .users-card {
+    max-width: 1100px;
+    margin: 0 auto 2.5rem;
+    border-radius: 1.25rem;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.08);
+    border: none;
+  }
+
+  .users-table thead {
+    background-color: #f9fafb;
+  }
+
+  .users-table thead th {
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    border-bottom-width: 1px !important;
+    color: #6b7280;
+  }
+
+  .users-table tbody tr {
+    transition: background-color .15s ease, transform .08s ease;
+  }
+
+  .users-table tbody tr:hover {
+    background-color: #eef2ff;
+    transform: translateY(-1px);
+  }
+
+  .avatar-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-right: .5rem;
+  }
+
+  .badge-device {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 999px;
+  }
+
+  .search-row {
+    padding: .75rem 1.5rem 0.25rem;
+  }
+
+  .search-input {
+    max-width: 260px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 768px) {
+    .users-hero {
+      padding: 1.4rem 1.6rem;
+    }
+    .users-hero h2 {
+      font-size: 1.4rem;
+    }
+  }
+</style>
+
+<div class="users-hero-wrap">
+  <div class="users-hero">
+    <div class="users-hero-content d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+      <div class="mb-3 mb-md-0">
+        <div class="users-hero-title">Smart Health · Admin Panel</div>
+        <h2 class="mb-1">Registered Users</h2>
+        <p class="mb-2 mb-md-0">
+          Monitor all patients and quickly jump into any real-time dashboard.
+        </p>
+        <div class="users-stats">
+          <div class="stat-chip">
+            <span class="glow-dot"></span>
+            <span><strong>{{ users|length }}</strong> active user{{ users|length != 1 and 's' or '' }}</span>
+          </div>
+          {% set ns = namespace(devices=0) %}
+          {% for u in users %}
+            {% if u.device_id and u.device_id != 'None' %}
+              {% set ns.devices = ns.devices + 1 %}
+            {% endif %}
+          {% endfor %}
+          <div class="stat-chip">
+            <span class="badge bg-light text-dark border border-white border-opacity-25 px-2 py-1 me-1"
+                  style="border-radius: 999px; font-size: 0.68rem;">
+              Devices
+            </span>
+            <span>{{ ns.devices }} connected</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-md-end">
+        <a href="{{ url_for('register') }}" class="btn btn-success btn-register">
+          + Register New User
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card users-card">
+  <div class="card-body p-0">
+
+    <div class="d-flex justify-content-between align-items-center search-row">
+      <h6 class="text-muted mb-0">User Directory</h6>
+      <input id="userSearch"
+             type="text"
+             class="form-control form-control-sm search-input"
+             placeholder="Search by name or device…">
+    </div>
+
+    {% if users %}
+    <div class="table-responsive">
+      <table class="table mb-0 users-table align-middle" id="usersTable">
+        <thead>
+          <tr>
+            <th class="ps-4">ID</th>
+            <th>User</th>
+            <th>Device</th>
+            <th>Age</th>
+            <th class="text-end pe-4">Dashboard</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for user in users %}
+          <tr>
+            <td class="ps-4 text-muted fw-semibold">
+              #{{ "%02d"|format(user.id) }}
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="avatar-circle">
+                  {{ (user.name or 'U')[0]|upper }}
+                </div>
+                <div>
+                  <div class="fw-semibold">{{ user.name }}</div>
+                  <div class="text-muted small">
+                    ID: {{ user.id }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if user.device_id and user.device_id != 'None' %}
+                <span class="badge bg-primary-subtle text-primary-emphasis badge-device px-3 py-1">
+                  {{ user.device_id }}
+                </span>
+              {% else %}
+                <span class="text-muted small fst-italic">No device linked</span>
+              {% endif %}
+            </td>
+            <td>{{ user.age or '-' }}</td>
+            <td class="text-end pe-4">
+              <a href="{{ url_for('dashboard', user_id=user.id) }}"
+                 class="btn btn-sm btn-primary">
+                View Dashboard
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="p-4 text-center text-muted">
+        No users registered yet. Click
+        <strong>“Register New User”</strong> to get started.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  // Simple client-side search filter
+  const searchInput = document.getElementById('userSearch');
+  const table = document.getElementById('usersTable');
+
+  if (searchInput && table) {
+    searchInput.addEventListener('input', function () {
+      const query = this.value.toLowerCase();
+      const rows = table.querySelectorAll('tbody tr');
+
+      rows.forEach(row => {
+        const name = row.cells[1].innerText.toLowerCase();
+        const device = row.cells[2].innerText.toLowerCase();
+        if (name.includes(query) || device.includes(query)) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  .reg-wrapper {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .reg-card {
+    max-width: 720px;
+    width: 100%;
+    border-radius: 1.5rem;
+    padding: 2rem 2.25rem;
+    background: linear-gradient(135deg, #ffffff, #f3f4ff);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reg-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at -10% 0%, rgba(59,130,246,0.26), transparent 55%),
+      radial-gradient(circle at 110% 100%, rgba(248,113,113,0.28), transparent 60%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+
+  .reg-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .reg-title {
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    color: #6366f1;
+  }
+
+  .reg-heading {
+    font-weight: 800;
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .reg-subtitle {
+    color: #6b7280;
+    font-size: 0.9rem;
+  }
+
+  .form-label {
+    font-weight: 600;
+    font-size: 0.86rem;
+    color: #111827;
+  }
+
+  .reg-btn {
+    border-radius: 999px;
+    padding-inline: 1.6rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+  }
+
+  .badge-device-tip {
+    font-size: 0.76rem;
+  }
+</style>
+
+<div class="reg-wrapper py-4">
+  <div class="reg-card">
+    <div class="reg-inner">
+
+      <!-- Header -->
+      <div class="mb-3">
+        <div class="reg-title">Smart Health · Patient Setup</div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h2 class="reg-heading mb-0">Register New User</h2>
+            <p class="reg-subtitle mb-0">
+              Link a device ID and basic details to start real-time monitoring.
+            </p>
+          </div>
+          <span class="badge bg-primary-subtle text-primary-emphasis badge-device-tip">
+            Tip: use the same Device ID as in your ESP / MQTT payload.
+          </span>
+        </div>
+      </div>
+
+      <hr class="mb-3">
+
+      <!-- Form -->
+      <form method="POST">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Device ID</label>
+            <input name="device_id" class="form-control" placeholder="e.g. dev1, ESP32_1" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Full Name</label>
+            <input name="name" class="form-control" placeholder="Patient name" required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Age</label>
+            <input name="age" type="number" min="0" class="form-control" placeholder="Years" required>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Gender</label>
+            <!-- keep same name="gender" so backend still works -->
+            <select name="gender" class="form-select" required>
+              <option value="" hidden>Select gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+              <option value="prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Contact Number</label>
+            <input name="contact" class="form-control" placeholder="+91-XXXXXXXXXX">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email</label>
+            <input name="email" type="email" class="form-control" placeholder="name@example.com">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Medical History</label>
+            <textarea name="medical_history" rows="2" class="form-control"
+                      placeholder="e.g. Diabetes, hypertension, allergies..."></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <a href="{{ url_for('home') }}" class="btn btn-outline-secondary btn-sm">
+            ← Back to Users
+          </a>
+          <button class="btn btn-primary reg-btn" type="submit">
+            ✓ Register User
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

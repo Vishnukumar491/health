@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">🩺 Disease Prediction Form</h2>
+
+    <form method="POST" action="/predict_disease">
+        <div class="mb-3">
+            <label for="symptoms" class="form-label">Select Your Symptoms:</label>
+            <select name="symptoms" multiple class="form-select" size="10" required>
+                {% for symptom in symptoms %}
+                    <option value="{{ symptom }}">{{ symptom.replace('_', ' ').title() }}</option>
+                {% endfor %}
+            </select>
+            <small class="text-muted">Hold Ctrl (Windows) or Cmd (Mac) to select multiple symptoms.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Predict Disease</button>
+    </form>
+
+    {% if success %}
+        <div class="alert alert-success mt-4">
+            <h4>Prediction Result:</h4>
+            <p><strong>Disease:</strong> {{ prediction }}</p>
+            <p><strong>Symptoms:</strong> {{ symptoms | join(', ') }}</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Disease Prediction</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        body { background: #f7f9fc; }
+        .card { border-radius: 15px; }
+        .symptom-list {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 12px;
+            border-radius: 10px;
+            background: white;
+        }
+        .symptom-search {
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Disease Prediction</h3>
+        <a href="{{ url_for('dashboard', user_id=user.id) }}" class="btn btn-secondary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Flash messages (optional, can remove if you don't want them) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <!-- Patient Info -->
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Patient Info</h5>
+                    <p><b>Name:</b> {{ user.name or 'None' }}</p>
+                    <p><b>Age:</b> {{ user.age or 'None' }}</p>
+                    <p><b>Gender:</b> {{ user.gender or 'None' }}</p>
+                    <p><b>Device:</b> {{ user.device_id or 'None' }}</p>
+                    <p><b>History:</b><br>{{ user.medical_history or 'None' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Symptoms + Prediction -->
+        <div class="col-md-8 mb-3">
+            <div class="card shadow-sm mb-3">
+                <div class="card-body">
+                    <h5>Select Symptoms</h5>
+
+                    <!-- IMPORTANT: keep action to this same route -->
+                    <form method="POST" action="{{ url_for('predict_disease_page', user_id=user.id) }}">
+
+                        <input type="text" id="symptomSearch"
+                               class="form-control symptom-search"
+                               placeholder="Search symptom...">
+
+                        <div class="symptom-list" id="symptomList">
+                            {% for s in symptoms %}
+                            <div class="form-check">
+                                <input class="form-check-input symptom-checkbox"
+                                       type="checkbox"
+                                       name="symptoms"
+                                       value="{{ s }}"
+                                       id="symptom_{{ loop.index }}">
+                                <label class="form-check-label" for="symptom_{{ loop.index }}">
+                                    {{ s.replace('_', ' ') | title }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-3">Predict</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Prediction Result (only shown after POST) -->
+            {% if prediction %}
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5>Prediction Result</h5>
+                    <p class="mb-0">
+                        <strong>Predicted Disease:</strong>
+                        <span class="text-primary">{{ prediction }}</span>
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    const search = document.getElementById("symptomSearch");
+    const list = document.getElementById("symptomList");
+
+    search.addEventListener("input", function () {
+        const q = search.value.toLowerCase();
+        const items = list.getElementsByClassName("form-check");
+
+        for (let item of items) {
+            let label = item.innerText.toLowerCase();
+            item.style.display = label.includes(q) ? "" : "none";
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
